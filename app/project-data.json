@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Customer Portal Refresh",
+      "owner": "Maya Chen",
+      "status": "On Track",
+      "recentActivity": "Completed the account settings review and shared updated navigation prototypes.",
+      "priority": "High",
+      "summary": "Modernize the customer portal so common account tasks are easier to find and complete."
+    },
+    {
+      "name": "Analytics Foundations",
+      "owner": "Jordan Lee",
+      "status": "At Risk",
+      "recentActivity": "Data validation uncovered gaps in two legacy event streams; owners are confirming a backfill plan.",
+      "priority": "Critical",
+      "summary": "Create a trusted event pipeline and shared metrics layer for product reporting."
+    },
+    {
+      "name": "Mobile Onboarding",
+      "owner": "Avery Patel",
+      "status": "On Track",
+      "recentActivity": "The latest onboarding flow passed usability checks with a small group of new users.",
+      "priority": "Medium",
+      "summary": "Help new mobile customers reach their first successful task with fewer setup steps."
+    },
+    {
+      "name": "Knowledge Base Cleanup",
+      "owner": "Sam Rivera",
+      "status": "Planned",
+      "recentActivity": "Scope and content audit are scheduled to begin next sprint.",
+      "priority": "Low",
+      "summary": "Refresh help content by removing outdated articles and clarifying frequently used guidance."
+    }
+  ]
+}

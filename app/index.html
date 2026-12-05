@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A concise overview of project ownership, status, activity, and priority.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard__intro">
+        <p class="dashboard__eyebrow">Team overview</p>
+        <h1 class="dashboard__title">Project Pulse</h1>
+        <p class="dashboard__description">A quick read on what each team is working on, what changed recently, and where attention may be needed.</p>
+      </header>
+      <section id="projects" class="dashboard__projects" aria-label="Projects" aria-live="polite">
+        <p class="dashboard__message" role="status">Loading projects…</p>
+      </section>
+    </main>
+    <script>
+      const projectsContainer = document.querySelector("#projects");
+
+      function showMessage(message, className = "dashboard__message") {
+        const element = document.createElement("p");
+        element.className = className;
+        element.setAttribute("role", "status");
+        element.textContent = message;
+        projectsContainer.replaceChildren(element);
+      }
+
+      function classToken(value) {
+        return String(value || "")
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+      }
+
+      function addDetail(container, label, value, valueClass = "project-card__value") {
+        const row = document.createElement("div");
+        row.className = "project-card__detail";
+        const heading = document.createElement("span");
+        heading.className = "project-card__label";
+        heading.textContent = label;
+        const content = document.createElement("span");
+        content.className = valueClass;
+        content.textContent = value;
+        row.append(heading, content);
+        container.append(row);
+      }
+
+      function renderProject(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const header = document.createElement("header");
+        header.className = "project-card__header";
+        const headingGroup = document.createElement("div");
+        const title = document.createElement("h2");
+        title.className = "project-card__title";
+        title.textContent = project.name;
+        const owner = document.createElement("span");
+        owner.className = "project-card__owner";
+        owner.textContent = `Owner: ${project.owner}`;
+        headingGroup.append(title, owner);
+
+        const badges = document.createElement("div");
+        badges.className = "project-card__badges";
+        const status = document.createElement("span");
+        const statusToken = classToken(project.status);
+        status.className = `status-badge${statusToken ? ` status--${statusToken}` : ""}`;
+        status.dataset.status = project.status;
+        status.textContent = project.status;
+        const priority = document.createElement("span");
+        const priorityToken = classToken(project.priority);
+        priority.className = `priority-badge${priorityToken ? ` priority--${priorityToken}` : ""}`;
+        priority.dataset.priority = project.priority;
+        priority.textContent = `${project.priority} priority`;
+        badges.append(status, priority);
+        header.append(headingGroup, badges);
+
+        const summary = document.createElement("p");
+        summary.className = "project-card__summary";
+        summary.textContent = project.summary;
+        const details = document.createElement("div");
+        details.className = "project-card__details";
+        addDetail(details, "Recent activity", project.recentActivity, "project-card__value project-card__activity");
+
+        card.append(header, summary, details);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Project data request failed (${response.status}).`);
+          }
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+          if (data.projects.length === 0) {
+            showMessage("No projects to show yet.", "dashboard__empty");
+            return;
+          }
+
+          const validProjects = data.projects.filter((project) =>
+            project &&
+            ["name", "owner", "status", "recentActivity", "priority", "summary"]
+              .every((field) => typeof project[field] === "string" && project[field].trim())
+          );
+          if (validProjects.length === 0) {
+            showMessage("Project data is missing required details. Please check the project list.");
+            return;
+          }
+
+          projectsContainer.replaceChildren(...validProjects.map(renderProject));
+          if (validProjects.length < data.projects.length) {
+            const warning = document.createElement("p");
+            warning.className = "dashboard__message";
+            warning.setAttribute("role", "status");
+            warning.textContent = "Some projects were skipped because required details are missing.";
+            projectsContainer.append(warning);
+          }
+        } catch (error) {
+          const message = window.location.protocol === "file:"
+            ? "Projects could not be loaded from a local file. Start the dashboard with the configured HTTP preview."
+            : "Projects could not be loaded. Check that project-data.json is available and valid.";
+          showMessage(message);
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
